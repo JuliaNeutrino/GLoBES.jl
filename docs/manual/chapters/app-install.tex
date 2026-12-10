@@ -1,0 +1,25 @@
+\chapter{\gj{} installation}\label{app:install}
+
+\section{Prerequisites}
+
+\gj{} needs Julia~1.10 or later; its dependencies are installed by Julia's
+package manager. Building this manual needs LuaLaTeX, and Python with
+matplotlib for the figures.
+
+\section{Installation instructions}
+
+From the directory of the package,
+\begin{julia}
+julia> using Pkg
+julia> Pkg.develop(path="/path/to/GLoBES.jl")
+julia> using GLoBES
+\end{julia}
+or start Julia with \code{julia --project=/path/to/GLoBES.jl}. The test suite runs
+with \code{julia --project=. test/runtests.jl}. Set \code{GLB\_PATH} to the
+directories with your \AEDL{} files (Sec.~\ref{sec:init}).
+
+\paragraph{This manual} is in \file{docs/manual}. \code{make} computes the data of
+the figures with \gj{} (\file{figures/make\_figures.jl} and
+\file{examples/tour.jl}), draws them (\file{figures/make\_plots.py}) and typesets
+the manual; \code{make figures}, \code{make plots} and \code{make pdf} do the
+single steps.

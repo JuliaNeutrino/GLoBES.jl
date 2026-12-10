@@ -1,0 +1,25 @@
+\chapter{Testing \& debugging of \AEDL{} files}\label{ch:aedl-testing}
+
+\section{Inspecting a loaded experiment}
+
+\AEDL{} errors are thrown as \code{AEDLError}s with file and line when the file
+is loaded. A loaded experiment is inspected with
+\begin{julia}
+e = Experiment("MyExperiment.glb")
+display(e)                                 # baseline, mass, bins, rules
+channel_names(e), rule_names(e)
+simulate!(truth)
+event_rates(e; rule=1)                     # signal and background per bin
+[sum(channel_rates(e, c)) for c in eachindex(channel_names(e))]
+\end{julia}
+In the file itself, \code{echo} and \code{echon} print values while it is read
+(Sec.~\ref{sec:aedl-advanced}).
+
+\section{Testing \AEDL{} files}
+
+Compare the total event numbers of every rule and channel with those published
+for the experiment. Most problems are a wrong flux normalisation (\code{@norm},
+Appendix~\ref{app:fluxnorm}), wrong efficiencies, or sampling points that do not
+extend beyond the bins (Sec.~\ref{sec:smearing}). Then compare a $\chi^2$ or a
+sensitivity curve with a published one; \code{examples/README.md} does this for
+the examples of \cg.

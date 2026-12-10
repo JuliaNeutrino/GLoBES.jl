@@ -1,5 +1,5 @@
 # Compute the data of the figures in the GLoBES.jl manual. Every figure is
-# drawn by pgfplots from a table written here to figures/data/.
+# drawn by make_plots.py from a table written here to figures/data/.
 #
 # Run from anywhere with `julia --project=<path to GLoBES.jl> make_figures.jl`.
 
@@ -23,7 +23,7 @@ end
 
 # Contour lines by marching squares: the segments where the bilinear
 # interpolation of z (on the grid xs × ys) crosses `level`, each written as
-# two lines followed by an empty line, which pgfplots draws as a separate line.
+# two lines followed by an empty line, drawn as separate segments by make_plots.py.
 function write_contour(file, xs, ys, z, level)
     crossing(a, b, za, zb) = a + (level - za) / (zb - za) * (b - a)
     open(joinpath(OUT, file), "w") do io

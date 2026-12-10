@@ -1,0 +1,47 @@
+\chapter{Locating degenerate solutions}\label{ch:degeneracies}
+
+\section{Minimisation over all oscillation parameters}
+
+The appearance probability depends on $\theta_{13}$, $\dcp$, $\theta_{23}$ and
+the sign of $\dm{31}$ in similar ways, so that different parameter sets give
+nearly the same event rates~\cite{Barger:2001yr}:
+\begin{itemize}
+\item the \emph{intrinsic} $(\theta_{13},\dcp)$ degeneracy;
+\item the \emph{sign} degeneracy between the orderings, $\dm{31}\to-\dm{31}+\dm{21}$;
+\item the \emph{octant} degeneracy, $\theta_{23}\to\pi/2-\theta_{23}$.
+\end{itemize}
+Each is a local minimum of $\chi^2$. The minimiser finds the minimum nearest to
+its starting point, so a degenerate solution is located by a fit over all
+parameters started near it, as in Fig.~\ref{fig:delta}:
+\begin{julia}
+mirror = OscParams(truth; Δm31=-truth.Δm31 + truth.Δm21, θ23=π/2 - truth.θ23)
+deg = marginalize(mirror; priors=(θ12=0.03truth.θ12, Δm21=0.03truth.Δm21, ρ=0.05))
+deg.chi2, deg.params
+\end{julia}
+The projection including degeneracies is the smallest $\chi^2$ of all local
+minima.
+
+\section{Advanced tricks for degeneracy localisation\texorpdfstring{$^\ast$}{*}}\label{sec:minimizer}
+
+\paragraph{Where to start.} A coarse scan with systematics only
+(\code{chi2\_scan}) shows where the local minima are. Starting values away from
+the true ones need priors centred at the true values (the default of
+\code{centers}), or at the starting point, \code{centers=mirror}, when a prior
+only limits how far a parameter moves, as in the tour (Chapter~\ref{ch:tour}).
+
+\paragraph{The minimiser.} \gj{} minimises with Powell's conjugate direction
+method and Brent's line minimisation~\cite{NR}, which needs no derivatives. By
+default, it minimises over the free oscillation parameters, and at every step
+over the systematics of each rule, separately (Eq.~\eqref{eq:pull}). The
+tolerances are $10^{-5}$ (relative) for oscillation parameters and $10^{-8}$ for
+systematics. Since Powell's method can stop early in narrow curved valleys, as
+around degenerate solutions, the minimisation is restarted with fresh
+directions until it no longer improves, at most ten times.
+
+\begin{cdiff}
+Powell's test for replacing a direction is written with a macro \code{SQR(a)}
+that stores its argument in a static variable. Used twice in one expression this
+is undefined behaviour, and GCC computes a different formula. \cg{} also does not
+restart. Fits can therefore stop at points that are not minima
+(Sec.~\ref{sec:cdiff-powell}).
+\end{cdiff}

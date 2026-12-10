@@ -1,54 +1,81 @@
-% GLoBES.jl user manual. Build with `make` in this directory (LuaLaTeX).
-% The figure data are computed by figures/make_figures.jl.
+% GLoBES.jl user's and experiment definition manual.
+% Build with `make` in this directory (LuaLaTeX). The data of the figures are
+% computed by figures/make_figures.jl and drawn by figures/make_plots.py.
 \documentclass[11pt,a4paper,openany]{book}
 
-\usepackage[margin=2.6cm]{geometry}
+\usepackage[a4paper,textwidth=15cm,textheight=23cm,headsep=8mm]{geometry}
 \usepackage{amsmath}
 \usepackage{fontspec}
 \usepackage{unicode-math}
 \setmathfont{Latin Modern Math}
-\setmonofont{DejaVu Sans Mono}[Scale=0.84]
+% Code is in Latin Modern Mono; Greek letters and the like come from DejaVu Sans Mono
+\directlua{luaotfload.add_fallback("monofallback", {"DejaVuSansMono:mode=node;"})}
+\setmonofont{Latin Modern Mono}[BoldFont={Latin Modern Mono Light/B},RawFeature={fallback=monofallback}]
+\directlua{luaotfload.add_fallback("sansfallback", {"DejaVuSans:mode=node;"})}
+\setsansfont{Latin Modern Sans}[RawFeature={fallback=sansfallback}]
 \usepackage{microtype}
 \usepackage{xcolor}
+\usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{tabularx}
-\usepackage{longtable}
 \usepackage{enumitem}
 \usepackage{fvextra}
 \usepackage{caption}
 \usepackage{subcaption}
-\usepackage{tcolorbox}
+\usepackage{fancyhdr}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
-\usepackage{pgfplots}
-\pgfplotsset{compat=1.18}
-\usepgfplotslibrary{fillbetween}
-\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=green!40!black]{hyperref}
+\usetikzlibrary{arrows.meta,positioning,fit}
+\usepackage{imakeidx}
+\makeindex[name=fun,title={Index of functions},columns=2,intoc]
+\makeindex[name=aedl,title={Index of AEDL directives},columns=2,intoc]
+\usepackage[hidelinks]{hyperref}
 
 \graphicspath{{figures/}}
-\setlist{itemsep=2pt,topsep=4pt}
-\captionsetup{font=small,labelfont=bf}
+\setlength{\emergencystretch}{3em}
+\setlist{itemsep=1pt,topsep=3pt}
+\captionsetup{font=small,labelsep=colon}
+\captionsetup[sub]{font=small,labelformat=parens,labelsep=space}
 
-% Code
-\definecolor{codebg}{gray}{0.96}
-\definecolor{coderule}{RGB}{90,110,170}
-\DefineVerbatimEnvironment{julia}{Verbatim}{breaklines,frame=leftline,framerule=1.5pt,
-  rulecolor=\color{coderule},xleftmargin=6pt,framesep=8pt,fontsize=\small}
-\DefineVerbatimEnvironment{aedl}{Verbatim}{breaklines,frame=leftline,framerule=1.5pt,
-  rulecolor=\color{orange!70!black},xleftmargin=6pt,framesep=8pt,fontsize=\small}
-\DefineVerbatimEnvironment{output}{Verbatim}{breaklines,frame=single,rulecolor=\color{gray!60},
-  xleftmargin=6pt,framesep=6pt,fontsize=\footnotesize}
-\newcommand{\code}[1]{\texttt{#1}}
-\newcommand{\file}[1]{\texttt{#1}}
+% Page style as in the GLoBES 3.0 manual: "CHAPTER 3. Title" and the page
+% number in the head, the page number alone on chapter pages
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\leftmark}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\chaptermark}[1]{\markboth{\MakeUppercase{\chaptername}\ \thechapter.\ #1}{}}
+\fancypagestyle{plain}{\fancyhf{}\fancyhead[R]{\small\thepage}\renewcommand{\headrulewidth}{0pt}}
 
-% Boxes for notes and for differences from C GLoBES
-\newtcolorbox{note}{colback=blue!3,colframe=blue!40!black,boxrule=0.5pt,arc=1pt,
-  left=6pt,right=6pt,top=4pt,bottom=4pt,fonttitle=\bfseries\small,title=Note}
-\newtcolorbox{cdiff}{colback=orange!4,colframe=orange!60!black,boxrule=0.5pt,arc=1pt,
-  left=6pt,right=6pt,top=4pt,bottom=4pt,fonttitle=\bfseries\small,title=Difference from C GLoBES}
+% Names
+\newcommand{\gj}{\textsf{GLoBES.jl}}
+\newcommand{\GLoBES}{\textsf{GLoBES}}
+\newcommand{\cg}{C~\textsf{GLoBES}}
+\newcommand{\AEDL}{\textsf{AEDL}}
 
-% Function reference entries
-\newenvironment{apifun}[1]{\par\medskip\noindent\colorbox{codebg}{\parbox{\dimexpr\linewidth-2\fboxsep}{\ttfamily\small #1}}\par\nopagebreak\smallskip\begin{list}{}{\leftmargin=1.5em\topsep=0pt}\item[]}{\end{list}}
+% Code: indented, without frames
+\fvset{xleftmargin=2em,fontsize=\small}
+\DefineVerbatimEnvironment{julia}{Verbatim}{breaklines}
+\DefineVerbatimEnvironment{aedl}{Verbatim}{breaklines}
+\newcommand{\code}[1]{\texttt{\upshape #1}}
+\newcommand{\file}[1]{\texttt{\upshape #1}}
+\newcommand{\outputmark}{\par\smallskip\noindent$\rightarrow$ Output:}
+
+% Function definitions, numbered by chapter as in the GLoBES manual:
+% \begin{function}{index entry}{signature} description \end{function}
+\newcounter{function}[chapter]
+\renewcommand{\thefunction}{\thechapter.\arabic{function}}
+\newenvironment{function}[2]{\par\medskip\noindent\refstepcounter{function}%
+  \index[fun]{#1@\texttt{#1}}{\raggedright\textbf{\mbox{Function \thefunction}}\ \ \texttt{#2}\par}
+  \nopagebreak\smallskip\noindent\itshape\ignorespaces}{\par\medskip}
+\newcommand{\fidx}[1]{\index[fun]{#1@\texttt{#1}}}
+\newcommand{\aedlindex}[1]{\index[aedl]{#1@\texttt{#1}}}
+
+% Remarks: a short indented paragraph
+\newenvironment{remark}[1]{\par\smallskip
+  \begin{list}{}{\leftmargin=1.5em\rightmargin=1.5em\topsep=2pt}\small\item[]\textbf{#1}\ }%
+  {\end{list}\smallskip}
+\newenvironment{cdiff}{\begin{remark}{Difference from \cg.}}{\end{remark}}
+\newenvironment{note}{\begin{remark}{Note.}}{\end{remark}}
 
 % Physics
 \newcommand{\dm}[1]{\Delta m^2_{#1}}
@@ -62,84 +89,160 @@
 \newcommand{\eV}{\,\mathrm{eV}}
 \newcommand{\gcc}{\,\mathrm{g/cm^3}}
 
-% Plots
-\pgfplotsset{
-  manual/.style={width=0.48\linewidth,height=0.38\linewidth,
-    tick label style={font=\scriptsize},label style={font=\small},
-    legend style={font=\scriptsize,draw=none,fill=white,fill opacity=0.85,text opacity=1},
-    every axis plot/.append style={line width=0.9pt},grid=major,grid style={gray!20}},
-  wide/.style={manual,width=0.9\linewidth,height=0.45\linewidth},
-  cycle list={{blue!70!black},{red!70!black},{green!50!black},{orange!90!black},{violet},{black,dashed}}
-}
-
-\title{\Huge\bfseries GLoBES.jl\\[6pt]
-  \LARGE General Long Baseline Experiment Simulator in Julia\\[18pt]
-  \Large User manual}
-\author{Based on GLoBES 3.0 by P.~Huber, J.~Kopp, M.~Lindner, M.~Rolinec and W.~Winter}
-\date{Version 0.1 \quad\textbullet\quad \today}
+% Two panels side by side, as in the figures of the Q-MAML paper
+\newcommand{\panels}[4]{%
+  \begin{subfigure}[t]{0.49\linewidth}\centering
+    \includegraphics[width=\linewidth]{#1}\caption{#2}\end{subfigure}\hfill
+  \begin{subfigure}[t]{0.49\linewidth}\centering
+    \includegraphics[width=\linewidth]{#3}\caption{#4}\end{subfigure}}
 
 \begin{document}
 \frontmatter
-\maketitle
+\pagestyle{plain}
 
-\chapter*{About this manual}
+\begin{titlepage}
+\centering
+\vspace*{2cm}
+{\fontsize{30}{36}\selectfont\sffamily GLoBES.jl\par}
+\vspace{4mm}
+{\Large\bfseries General Long Baseline Experiment Simulator in Julia\par}
+\vspace{4mm}
+{\large\bfseries User's and experiment definition manual\par}
+\vspace{1.5cm}
+{\large Arnav Kapoor\par}
+\vspace{6mm}
+based on \GLoBES~3.0 by Patrick Huber, Joachim Kopp, Manfred Lindner,\\
+Mark Rolinec and Walter Winter
+\vfill
+Version from \today{} for \gj~0.1
+\vspace{1.5cm}
 
-GLoBES.jl is a Julia implementation of GLoBES, the General Long Baseline
-Experiment Simulator~\cite{Huber:2004ka,Huber:2007ji}. It simulates long-baseline
-and reactor neutrino oscillation experiments described in the Abstract Experiment
-Definition Language (AEDL), and computes event rates and $\Delta\chi^2$ functions
-with systematics, correlations and degeneracies. It reads the same AEDL files as
-GLoBES~3.0.
+\begin{minipage}{0.85\linewidth}\small\raggedright
+Copyright \copyright{} 2026 Arnav Kapoor. \gj{} is free software under the GNU
+General Public License, version 2 or later. This manual follows the structure
+of the \GLoBES~3.0 manual~\cite{GLoBESmanual}, \copyright{} 2004--2007 The
+\GLoBES{} Team.
+\end{minipage}
+\end{titlepage}
 
-This manual follows the structure of the GLoBES~3.0 manual~\cite{GLoBESmanual}.
-Part~\ref{part:user} explains how to use GLoBES.jl, with the physics and the
-formulas behind every computation. Part~\ref{part:aedl} describes AEDL.
-Part~\ref{part:reference} is a reference of all functions, of the compatibility
-layer with the C function names, and of the places where GLoBES.jl deliberately
-differs from C GLoBES because the C code has a bug.
+\chapter*{What is \gj?}
 
-Every number and figure in this manual was computed with GLoBES.jl: the script
-\file{docs/manual/figures/make\_figures.jl} produces the data of the figures, and
-the programs listed are in the \file{examples} directory of the package.
+\gj{} is a Julia implementation of \GLoBES{} (``General Long Baseline Experiment
+Simulator''), a package to simulate long-baseline and reactor neutrino
+oscillation experiments. Like \GLoBES, it consists of two parts. The Abstract
+Experiment Definition Language (\AEDL) describes an experiment: its neutrino
+source, baseline and matter profile, detector, oscillation channels, backgrounds
+and systematics. The library computes from such descriptions oscillation
+probabilities, event rates and $\Delta\chi^2$ values. \gj{} reads the same \AEDL{}
+files as \GLoBES~3.0.
 
-\paragraph{Conventions.} Code is set in \code{typewriter}. Energies are in GeV,
-lengths in km, densities in $\mathrm{g/cm^3}$, mass squared differences in
-$\mathrm{eV}^2$ and angles in radians. All numbering (experiments, rules,
-channels, parameters) starts at 1. Boxes like the following point out
-differences from C GLoBES:
-\begin{cdiff}
-In C GLoBES, experiments, rules and channels are numbered from 0. In GLoBES.jl
-they are numbered from 1, in the high-level API and in the \code{glb*}
-compatibility layer.
-\end{cdiff}
+Experiments have one stationary point source of neutrinos, such as a beam or a
+reactor. Fluxes are built-in (neutrino factory, beta beam) or read from tables,
+and cross sections, efficiencies, energy resolution and backgrounds are freely
+chosen, with energy bins of any width. Systematic errors are treated with the
+pull method, with built-in or user-defined $\chi^2$ functions. The $\Delta\chi^2$,
+a function of all oscillation parameters, can be projected onto any subspace of
+them by minimisation, with external information as priors; this includes
+multi-parameter correlations and degenerate solutions. Matter effects are
+computed for any density profile, and the oscillation probabilities can be
+replaced to simulate non-standard physics.
+
+\gj{} is a port of \cg~3.0.11 and was tested against it: probabilities, event
+rates and $\chi^2$ values of thirteen experiments agree with those of the C
+library. Where the C library has a bug, \gj{} fixes it, and Appendix~\ref{app:cdiffs}
+lists every resulting difference. Programs use either a Julia interface, with
+named parameters, experiment objects and exceptions, or the \code{glb*}
+functions, which have the names and arguments of the C functions
+(Appendix~\ref{app:compat}).
+
+\chapter*{Terms of usage of \gj}
+
+\paragraph{Referencing the software.} When you use \gj{} for a publication or a
+talk, please cite the \GLoBES{} papers~\cite{Huber:2004ka,Huber:2007ji}, on which
+all of its physics and its \AEDL{} are based,
+\begin{quote}\small
+P.~Huber, M.~Lindner and W.~Winter, \emph{Simulation of long baseline neutrino
+oscillation experiments with GLoBES}, Comput.\ Phys.\ Commun.\ \textbf{167}
+(2005) 195, hep-ph/0407333,\\[2pt]
+P.~Huber, J.~Kopp, M.~Lindner, M.~Rolinec and W.~Winter, \emph{New features in
+the simulation of neutrino oscillation experiments with GLoBES 3.0}, Comput.\
+Phys.\ Commun.\ \textbf{177} (2007) 432, hep-ph/0701187,
+\end{quote}
+and \gj{} itself as given in its file \file{CITATION.cff}. \gj{} is free software
+under the GNU General Public License, version 2 or later.
+
+\paragraph{Referencing the data.} Much of the input data of \gj{} has been
+published elsewhere. When you use the built-in Earth density profile, cite
+Refs.~\cite{PREM,Stacey}. The \AEDL{} files and data files in \file{test/data}
+and \file{examples} name in their header comments the studies to cite when they
+are used. Follow includes: a file may use flux and cross section files that ask
+for further references.
+
+\chapter*{What is new in \gj?}
+
+Compared with \cg~3.0, \gj{} changes the following. Programs and \AEDL{} files
+written for \cg{} run unchanged in the \code{glb*} layer, apart from numbering
+from 1.
+
+\paragraph{New features}
+\begin{itemize}
+\item A Julia interface with named oscillation parameters (Sec.~\ref{sec:oscparams}),
+  parameter scans (Sec.~\ref{sec:hyperplane}) and exceptions; several independent
+  simulations in one program (Sec.~\ref{sec:setups}).
+\item An energy calibration error that is smooth in the shift and works for bins
+  of any width (Sec.~\ref{sec:escale}).
+\item A Poisson $\chi^2$ that is finite and smooth for empty bins and vanishing
+  predictions (Sec.~\ref{sec:poisson}).
+\item A minimiser that restarts until it no longer improves (Sec.~\ref{sec:minimizer}).
+\item Data files are also found next to the \AEDL{} file that names them.
+\end{itemize}
+
+\paragraph{Changes of results} (Appendix~\ref{app:cdiffs})
+\begin{itemize}
+\item Physical constants (CODATA 2018): $\hbar c$ changes oscillation phases by
+  0.07\%, the matter potential is 1.7\% larger.
+\item Flux tables are read at the requested energy, not at $1.002$ times it, and
+  built-in fluxes extend to their endpoint. Event numbers change by 0.1--1\%,
+  for the neutrino factory by up to 3.5\%.
+\item The prior of the background tilt in \code{chiSpectrumTilt} and
+  \code{chiTotalRatesTilt} is on the tilt itself.
+\end{itemize}
+
+\paragraph{Conventions.} Experiments, rules, channels and parameters are
+numbered from 1, in the Julia interface and in the \code{glb*} layer. Energies are
+in GeV, lengths in km, densities in $\mathrm{g/cm^3}$, mass squared differences
+in $\mathrm{eV}^2$ and angles in radians. Sections marked with $^\ast$ describe
+advanced features that can be skipped on first reading.
 
 \tableofcontents
 
 \mainmatter
-\part{The user's guide}\label{part:user}
-\input{chapters/intro}
+\pagestyle{fancy}
+\part{User's manual}\label{part:user}
 \input{chapters/tour}
 \input{chapters/basics}
-\input{chapters/probabilities}
-\input{chapters/rates}
 \input{chapters/chi2}
-\input{chapters/fits}
+\input{chapters/projections}
+\input{chapters/degeneracies}
+\input{chapters/lowlevel}
 \input{chapters/runtime}
 \input{chapters/nonstandard}
+\input{chapters/experimental}
 
-\part{The Abstract Experiment Definition Language}\label{part:aedl}
+\part{The Abstract Experiment Definition Language -- \AEDL}\label{part:aedl}
 \input{chapters/aedl-intro}
 \input{chapters/aedl-reference}
-
-\part{Reference}\label{part:reference}
-\input{chapters/api-reference}
-\input{chapters/compat}
-\input{chapters/cdiffs}
+\input{chapters/aedl-testing}
 
 \appendix
-\input{chapters/appendix}
+\input{chapters/app-install}
+\input{chapters/app-files}
+\input{chapters/app-fluxnorm}
+\input{chapters/app-compat}
+\input{chapters/app-cdiffs}
 
 \begin{thebibliography}{99}
+\addcontentsline{toc}{chapter}{Bibliography}
 \bibitem{Huber:2004ka} P.~Huber, M.~Lindner and W.~Winter, \emph{Simulation of
   long-baseline neutrino oscillation experiments with GLoBES}, Comput.\ Phys.\
   Commun.\ \textbf{167} (2005) 195, \href{https://arxiv.org/abs/hep-ph/0407333}{hep-ph/0407333}.
@@ -148,8 +251,8 @@ compatibility layer.
   GLoBES 3.0}, Comput.\ Phys.\ Commun.\ \textbf{177} (2007) 432,
   \href{https://arxiv.org/abs/hep-ph/0701187}{hep-ph/0701187}.
 \bibitem{GLoBESmanual} P.~Huber, J.~Kopp, M.~Lindner, M.~Rolinec and W.~Winter,
-  \emph{GLoBES --- General Long Baseline Experiment Simulator, User's Manual},
-  version 3.0.8,
+  \emph{GLoBES --- General Long Baseline Experiment Simulator, User's and
+  experiment definition manual}, version 3.0.8,
   \url{https://www.mpi-hd.mpg.de/personalhomes/globes/documentation/globes-manual-3.0.8.pdf}.
 \bibitem{Kopp:2006wp} J.~Kopp, \emph{Efficient numerical diagonalization of
   hermitian $3\times3$ matrices}, Int.\ J.\ Mod.\ Phys.\ C \textbf{19} (2008) 523,
@@ -175,13 +278,12 @@ compatibility layer.
   cubic interpolation}, SIAM J.\ Numer.\ Anal.\ \textbf{17} (1980) 238;
   F.~N.~Fritsch and J.~Butland, \emph{A method for constructing local monotone
   piecewise cubic interpolants}, SIAM J.\ Sci.\ Stat.\ Comput.\ \textbf{5} (1984) 300.
-\bibitem{Akhmedov:2004ny} E.~K.~Akhmedov, R.~Johansson, M.~Lindner, T.~Ohlsson
-  and T.~Schwetz, \emph{Series expansions for three-flavor neutrino oscillation
-  probabilities in matter}, JHEP \textbf{04} (2004) 078,
-  \href{https://arxiv.org/abs/hep-ph/0402175}{hep-ph/0402175}.
 \bibitem{Huber:2003pm} P.~Huber and W.~Winter, \emph{Neutrino factories and the
   ``magic'' baseline}, Phys.\ Rev.\ D \textbf{68} (2003) 037301,
   \href{https://arxiv.org/abs/hep-ph/0301257}{hep-ph/0301257}.
 \end{thebibliography}
+
+\printindex[fun]
+\printindex[aedl]
 
 \end{document}
