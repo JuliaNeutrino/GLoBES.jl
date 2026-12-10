@@ -1,0 +1,12 @@
+\chapter{Experimental features\texorpdfstring{$^\ast$}{*}}\label{ch:experimental}
+
+\begin{function}{minimizer"!}{minimizer!(kind; setup)}
+selects the minimisation strategy: \code{:nested} (the default) or
+\code{:hybrid}.
+\end{function}
+
+\noindent The default strategy minimises over the oscillation parameters, and at
+every step over the systematics of each rule separately
+(Sec.~\ref{sec:minimizer}). The \code{:hybrid} strategy runs one Powell
+minimisation over the free oscillation parameters and all nuisance parameters
+together, which can be faster with many rules.

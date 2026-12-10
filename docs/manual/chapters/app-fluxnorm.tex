@@ -1,0 +1,20 @@
+\chapter{Flux normalisation in \gj\texorpdfstring{$^\ast$}{*}}\label{app:fluxnorm}
+
+The flux at the detector is Eq.~\eqref{eq:flux}, with $\mathcal N=1$ for
+\code{nuflux} tables. With cross sections in $10^{-38}\,\mathrm{cm^2}$ per nucleon
+and the target mass $M$, the events per GeV are
+\begin{equation}
+\frac{dN}{dE} = \frac{\texttt{@norm}\times\texttt{@power}\times\texttt{@time}\times M}{(L/\mathrm{km})^2}\,
+  \phi(E)\,\frac{\sigma(E)}{10^{-38}\,\mathrm{cm}^2}\,P(E).
+\end{equation}
+If a table gives the neutrinos per GeV and per area $A$ at a distance $L_0$ for
+an integrated luminosity $\mathcal L$, in the units $\mathcal L_u$ chosen for
+\code{@power}$\times$\code{@time}, the normalisation is
+\begin{equation}
+\texttt{@norm} = \frac{\mathrm{cm}^2}{A}\left(\frac{L_0}{\mathrm{km}}\right)^2
+  \frac{N_\text{target}}{M_u}\times10^{-38}\times\frac{\mathcal L_u}{\mathcal L},
+\end{equation}
+with $N_\text{target}/M_u$ the target nucleons per unit of target mass,
+$6.022\times10^{32}$ per kt. The older environment \code{flux} multiplies by
+$\mathcal N = 5.1989$ in addition: to convert, replace \code{flux} by
+\code{nuflux} and multiply \code{@norm} by 5.1989.

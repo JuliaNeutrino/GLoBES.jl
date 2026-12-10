@@ -1,11 +1,10 @@
-\chapter{The \texttt{glb*} compatibility layer}\label{ch:compat}
+\chapter{The \texttt{glb*} compatibility layer}\label{app:compat}
 
-The functions with the names of the C API make it possible to translate C
-GLoBES programs line by line; \file{examples/example1.jl} to
-\file{example6.jl} and \file{example-tour.jl} are such translations of the C
-examples. They are documented in the C GLoBES manual~\cite{GLoBESmanual}; this
-chapter lists how they differ from C and what they correspond to in the
-high-level API.
+The functions with the names of the C API translate \cg{} programs line by
+line; \file{examples/example1.jl} to \file{example6.jl} and \file{example-tour.jl}
+are such translations. They are documented in the \GLoBES{} manual~\cite{GLoBESmanual};
+this appendix lists how they differ from C and their counterparts in the Julia
+interface.
 
 \section{Conventions}
 
@@ -22,7 +21,7 @@ high-level API.
   number of experiments, allocate them after loading the experiments.
 \item \textbf{Pointers} (\code{glbGetRuleRatePtr} etc.) return the engine's
   vectors, which change when rates are recomputed. Copy them to keep values.
-\item \textbf{Output.} Printing functions take an optional \code{IO} as first
+\item \textbf{Output.} Printing functions take an optional \code{IO} as their first
   argument (\code{glbPrintParams(io, p)}).
 \item \textbf{Errors} are printed (\code{glbSetVerbosityLevel}) and signalled
   by return values, as in C. Fatal errors throw a \code{GLoBESError}.
@@ -34,15 +33,15 @@ high-level API.
   user\_data)}, \code{set(p::GlbParams, user\_data)} and \code{get(p,
   user\_data)}; they return 0 on success.
 \item \textbf{State.} The functions act on the current setup
-  (Section~\ref{sec:setups}).
+  (Sec.~\ref{sec:setups}).
 \end{itemize}
 
-\section{Correspondence with the high-level API}
+\section{Correspondence with the Julia interface}
 
 {\small\noindent
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.47\linewidth}>{\raggedright\arraybackslash}X@{}}
 \toprule
-C / \code{glb*} & high-level API \\
+\code{glb*} & Julia interface \\
 \midrule
 \code{glbInit} & (automatic) \\
 \code{glbInitExperiment(file)} & \code{Experiment(file)}, \code{load\_experiments(file)} \\
@@ -87,8 +86,8 @@ C / \code{glb*} & high-level API \\
 
 \section{A translated program}
 
-The C code of a $\sst{13}$--$\dcp$ scan (the first example of the C manual)
-and its GLoBES.jl versions:
+The $\sst{13}$--$\dcp$ scan of the first example of the \GLoBES{} manual, in
+both interfaces:
 \begin{julia}
 # glb* layer: as in C
 true_values = glbAllocParams(); test_values = glbAllocParams()
@@ -102,7 +101,7 @@ for x in -4:0.04:-2, y in 0:4:200
     res = glbChiSys(test_values, GLB_ALL, GLB_ALL)
 end
 
-# high-level API
+# Julia interface
 truth = OscParams(; θ12, θ13, θ23, δ, Δm21, Δm31)
 simulate!(truth)
 grid = chi2_scan(truth, :sin²2θ13 => exp10.(-4:0.04:-2), :δ => deg2rad.(0:4:200))

@@ -1,38 +1,58 @@
-\chapter{Changing experiments at runtime}\label{ch:runtime}
+\chapter{Changing experiment parameters at running time}\label{ch:runtime}
 
-Most properties of an experiment can be changed after it is loaded, for
-example to study the sensitivity as a function of the baseline or the running
-time. After any change, call \code{simulate!} again so that the simulated data
-match the new experiment.
+Most properties of an experiment can be changed after it is loaded, for example
+to study the sensitivity as a function of baseline or exposure. Call
+\code{simulate!} again after any change, so that the data match the new
+experiment.
 
-\section{Exposure}\label{sec:exposure}
+\section{Exposure and systematics}\label{sec:exposure}
 
-\begin{apifun}{target\_mass(e)\qquad target\_mass!(e, mass)}
-The fiducial detector mass (in the units of the AEDL file, usually kt).
-\end{apifun}
-\begin{apifun}{running\_time(e; flux=1)\qquad running\_time!(e, years; flux=:all)}
-The running time of one flux, or setting it for one or all fluxes.
-\end{apifun}
-\begin{apifun}{source\_power(e; flux=1)\qquad source\_power!(e, power; flux=:all)}
-The source power: beam power, or useful parent decays per year.
-\end{apifun}
+\begin{function}{target\_mass}{target\_mass(e)\quad target\_mass!(e, mass)}
+\fidx{target\_mass"!}%
+return and set the fiducial detector mass, in the units of the \AEDL{} file.
+\end{function}
 
-\noindent Since the event numbers are proportional to all three, a scan over
-the exposure is
+\begin{function}{running\_time}{running\_time(e; flux=1)\quad running\_time!(e, years; flux=:all)}
+\fidx{running\_time"!}%
+return and set the running time of one or all fluxes.
+\end{function}
+
+\begin{function}{source\_power}{source\_power(e; flux=1)\quad source\_power!(e, power; flux=:all)}
+\fidx{source\_power"!}%
+return and set the source power: beam power, or useful parent decays per year.
+\end{function}
+
+\begin{function}{energy\_window"!}{energy\_window!(e, emin, emax; rule=:all)}
+sets the energy window of rules in GeV.
+\end{function}
+
+\noindent The systematics of rules are changed with \code{systematics!},
+\code{chi2\_function!} and \code{systematic\_errors!} (Sec.~\ref{sec:builtin-chi2}).
+A scan over the exposure:
 \begin{julia}
 for years in (1, 2, 5, 10)
-    running_time!(nova, years / 2)            # half neutrinos, half antineutrinos
+    running_time!(nova, years / 2)          # half neutrinos, half antineutrinos
     simulate!(truth)
     println(years, "  ", chi2(OscParams(truth; δ=0.5π)))
 end
 \end{julia}
 
-\section{Baseline and matter profile}
+\section{Baseline and matter density profile\texorpdfstring{$^\ast$}{*}}
 
-\code{baseline!(e, L)} changes the baseline and recomputes the density profile
-as the AEDL file defines it, \code{density\_profile!(e, lengths, densities)}
-sets any profile (Section~\ref{sec:profiles}). Note that the flux decreases as
-$1/L^2$ when the baseline changes:
+\begin{function}{baseline}{baseline(e)\quad baseline!(e, L)}
+\fidx{baseline"!}%
+return and change the baseline. Changing it recomputes the profile as the
+\AEDL{} file defines it: average density, $n$ Stacey layers, or the user layers
+scaled to the new length.
+\end{function}
+
+\begin{function}{density\_profile}{density\_profile(e) -> (lengths, densities)\quad density\_profile!(e, lengths, densities)}
+\fidx{density\_profile"!}%
+return the profile of an experiment, and replace it by any profile; the
+baseline becomes the sum of the lengths.
+\end{function}
+
+\noindent The flux falls as $1/L^2$ when the baseline changes:
 \begin{julia}
 nf = Experiment("NFstandard.glb")
 for L in 1000:1000:8000
@@ -42,30 +62,34 @@ for L in 1000:1000:8000
 end
 \end{julia}
 
-\section{Systematics and energy windows}
+\section{External parameters in \AEDL{} files\texorpdfstring{$^\ast$}{*}}\label{sec:aedlvars}
 
-\code{systematics!}, \code{chi2\_function!} and \code{systematic\_errors!}
-(Chapter~\ref{ch:chi2}) change the systematics treatment of rules, and
-\code{energy\_window!} their energy window.
-
-\section{AEDL variables}
-
-AEDL files can use variables that are defined by the program. They are passed
-as keyword arguments when the experiment is loaded; numbers become variables
-and vectors become lists:
+Things that cannot be changed after loading, such as the number of bins or the
+energy range, are set through \AEDL{} variables defined by the program. They are
+keyword arguments of \code{Experiment} and \code{load\_experiments}; numbers become
+variables and vectors become lists:
 \begin{julia}
 nf = Experiment("NFvar.glb"; BASELINE=3000, emax=50)
 \end{julia}
-In the AEDL file, they are used like any variable,
-\code{\$baseline = BASELINE} (Section~\ref{sec:aedl-variables}). Lists are
-named with a leading \code{\%} in AEDL; the keyword is given without it.
-This is the way to change things that cannot be changed after loading, such
-as the number of bins or the energy range.
+The file uses them like any variable, \code{\$baseline = BASELINE}
+(Sec.~\ref{sec:aedl-advanced}). A list is named with a leading \code{\%} in
+\AEDL, and the keyword is given without it.
 
-\section{The low-pass filter\texorpdfstring{$^\ast$}{*}}
+\section{Algorithm parameters: filter functions\texorpdfstring{$^\ast$}{*}}\label{sec:filter}
 
-The filter of Section~\ref{sec:filter} is set in AEDL with
-\code{\$filter\_state} and \code{\$filter\_value}; at runtime, use
+Fast oscillations average out within an energy bin, but cause aliasing when
+sampled at a finite number of energies. The low-pass filter damps the
+oscillation terms with the phase $\phi_{ij}=(\lambda_i-\lambda_j)L$,
+\begin{equation}
+P(\nu_\alpha\to\nu_\beta) = \sum_i |Q_{\alpha i}|^2|Q_{\beta i}|^2
+ + 2\sum_{i<j}\mathrm{Re}\Bigl(Q_{\alpha j}Q_{\beta j}^*Q_{\alpha i}^*Q_{\beta i}\,e^{-i\phi_{ij}}\Bigr)
+   \exp\!\Bigl(-\frac{\phi_{ij}^2\,\sigma_E^2}{2E^2}\Bigr),
+\end{equation}
+the probability averaged over a Gaussian energy distribution of width $\sigma_E$
+for $\phi\propto1/E$. It works for single-layer profiles only. It is switched on
+in \AEDL{} with \code{\$filter\_state = 1} and \code{\$filter\_value =}
+$\sigma_E$ in GeV, and at running time with
 \code{glbSetFilterStateInExperiment(i, GLB\_ON)} and
-\code{glbSetFilterInExperiment(i, σ)} with the experiment number
-\code{i} (Chapter~\ref{ch:compat}).
+\code{glbSetFilterInExperiment(i, σ)} for experiment number \code{i}. Energy
+resolutions with \code{@type = 2} reduce their width to
+$\sqrt{\sigma(E)^2-\sigma_E^2}$, so that the total smearing stays the same.

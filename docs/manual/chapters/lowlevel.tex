@@ -1,0 +1,258 @@
+\chapter{Obtaining low-level information}\label{ch:lowlevel}
+
+\section{Oscillation probabilities}\label{sec:prob}
+
+A neutrino of energy $E$ in matter of constant electron density $N_e$ evolves
+with the Hamiltonian, in flavour basis,
+\begin{equation}
+H = \frac{1}{2E}\,U \begin{pmatrix} 0&&\\ &\dm{21}&\\ &&\dm{31}\end{pmatrix} U^\dagger
+  + \begin{pmatrix} V&&\\ &0&\\ &&0\end{pmatrix},
+\qquad V = \sqrt2\,G_F N_e ,
+\label{eq:hamiltonian}
+\end{equation}
+with $U$ from Eq.~\eqref{eq:pmns}; for antineutrinos $U\to U^*$ and $V\to-V$.
+Through a layer of length $L$, the evolution is
+$S(L) = Q\,\mathrm{diag}(e^{-i\lambda_kL})\,Q^\dagger$, with the eigenvalues
+$\lambda_k$ and eigenvectors (the columns of $Q$) of $H$, computed with the fast
+algorithms for Hermitian $3\times3$ matrices of Ref.~\cite{Kopp:2006wp}. A matter
+profile is a sequence of layers of constant density, and
+\begin{equation}
+P(\nu_\alpha\to\nu_\beta) = \bigl|\,[S(L_n)\cdots S(L_2)\,S(L_1)]_{\beta\alpha}\bigr|^2 .
+\label{eq:prob}
+\end{equation}
+In vacuum this is the familiar
+\begin{multline}
+P(\nu_\alpha\to\nu_\beta) = \delta_{\alpha\beta}
+  - 4\sum_{i>j}\mathrm{Re}\bigl(U_{\alpha i}^*U_{\beta i}U_{\alpha j}U_{\beta j}^*\bigr)\sin^2\frac{\dm{ij}L}{4E}\\
+  + 2\sum_{i>j}\mathrm{Im}\bigl(U_{\alpha i}^*U_{\beta i}U_{\alpha j}U_{\beta j}^*\bigr)\sin\frac{\dm{ij}L}{2E}.
+\end{multline}
+In the units of \gj, the phase is $\dm{}L/4E \approx 1.267\,\dm{}L/E$ with
+$\hbar c = 1.973\,269\,804\times10^{-10}\eV\km$, and the matter potential is
+\begin{equation}
+V = \sqrt2\,G_F N_A\, Y_e\,\rho \approx 3.82\times10^{-14}\eV\times\frac{\rho}{\mathrm{g/cm^3}},
+\qquad Y_e = \tfrac12 ,
+\label{eq:potential}
+\end{equation}
+with $G_F = 1.166\,3787\times10^{-5}\GeV^{-2}$ and $Y_e$ the electrons per
+nucleon in the Earth's mantle and crust.
+
+\begin{cdiff}
+$\hbar c = 1.974\,7235\times10^{-10}\eV\km$ and $\sqrt2 G_F N_A = 7.5\times10^{-14}\eV$
+per $\mathrm{g/cm^3}$, 0.07\% and 1.7\% away from the physical values
+(Sec.~\ref{sec:cdiff-constants}).
+\end{cdiff}
+
+\begin{function}{probability}{probability(params, from, to; E, L, ρ=0, antineutrino=false)\\
+probability(params, from, to, e; E, antineutrino=false)}
+returns $P(\nu_\text{from}\to\nu_\text{to})$ at the energy \code{E} (a number or
+a range) over \code{L} km of constant density \code{ρ} (vacuum for 0), or along
+the profile of experiment \code{e}. Flavours are \code{:e}, \code{:μ}, \code{:τ}
+(also \code{:mu}, \code{:tau}, or 1, 2, 3). The $\rho$ of \code{params} is not
+used with \code{L}.
+\end{function}
+
+\begin{julia}
+E = range(0.3, 5, 471)
+P = probability(truth, :μ, :e; E, L=1300, ρ=2.8)
+P̄ = probability(truth, :μ, :e; E, L=1300, ρ=2.8, antineutrino=true)
+probability(truth, :μ, :μ, nova; E=2.0)          # along NOvA's profile
+\end{julia}
+
+\begin{figure}[t]
+\centering
+\panels{prob_nu}{Neutrinos}{prob_nubar}{Antineutrinos}
+\caption{Appearance probabilities at $L=1300\km$ and $\rho=2.8\gcc$ for four
+values of $\dcp$, and in vacuum for $\dcp=3\pi/2$ (dotted), with $\st{12}=0.307$,
+$\st{13}=0.022$, $\st{23}=0.546$, $\dm{21}=7.53\times10^{-5}\eV^2$ and
+$\dm{31}=2.5\times10^{-3}\eV^2$. For normal ordering, matter enhances neutrino
+and suppresses antineutrino appearance.}
+\label{fig:prob}
+\end{figure}
+
+\paragraph{Matter density profiles.}\label{sec:profiles} The Earth's density is
+that of the Stacey model~\cite{Stacey}, $\rho(r)$ in 500 shells, close to
+PREM~\cite{PREM}. After a distance $x$ along a baseline $L$, a neutrino is at
+$r(x) = \sqrt{x^2 + R_\oplus^2 - Lx}$ from the centre, with $R_\oplus=6371\km$.
+A profile of $n$ layers has lengths $L/n$ and the densities at the layer
+centres; the average-density profile is one layer with the mean of 1000 such
+layers (Fig.~\ref{fig:prem}). For most experiments, the average density with a
+5\% uncertainty is accurate enough~\cite{Huber:2002mx}.
+
+\begin{function}{prem\_profile}{prem\_profile(L, layers) -> (lengths, densities)\\
+average\_profile(L) -> (lengths, densities)}
+\fidx{average\_profile}%
+return the Earth's density along a baseline of \code{L} km in \code{layers}
+layers of equal length, or as one layer of average density.
+\end{function}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.9\linewidth]{prem}
+\caption{The density along baselines of 3000, 7500 and 11000~km,
+\code{prem\_profile(L, 400)}, and the average densities (dashed). The longest
+baseline crosses the outer core.}
+\label{fig:prem}
+\end{figure}
+
+\section{Information from \AEDL{} files\texorpdfstring{$^\ast$}{*}}
+
+\begin{function}{rule\_names}{rule\_names(e)\quad channel\_names(e)}
+\fidx{channel\_names}%
+return the names of the rules and channels of an experiment, without \code{\#}.
+Wherever a rule is expected, its name can be used instead of its number.
+\end{function}
+
+\begin{function}{energy\_range}{energy\_range(e)\quad bin\_centers(e)\quad bin\_widths(e)}
+\fidx{bin\_centers}\fidx{bin\_widths}%
+return the range of reconstructed energies and the bins.
+\end{function}
+
+\begin{function}{energy\_window}{energy\_window(e; rule=1)\quad energy\_window\_bins(e; rule=1)}
+\fidx{energy\_window\_bins}%
+return the energy window of a rule in GeV, and the bins inside it.
+\end{function}
+
+\noindent The baseline, density profile, target mass, running time and source
+power are read with the functions of Chapter~\ref{ch:runtime}, and
+\code{display(e)} prints a summary of an experiment.
+
+\section{Event rates\texorpdfstring{$^\ast$}{*}}\label{sec:rates}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\sffamily\small,node distance=5mm and 7mm,>={Stealth[length=2mm]},
+  box/.style={draw=#1!60!black,fill=#1!10,rounded corners=3pt,minimum height=8mm,align=center,line width=0.6pt},
+  box/.default=blue]
+\node[box] (flux) {flux $\Phi_\alpha(E)$};
+\node[box,below=of flux] (prob) {probability\\$P_{\alpha\beta}(E)$};
+\node[box,below=of prob] (xs) {cross section\\$\sigma_\beta(E)$};
+\node[box=green,right=of prob] (pre) {sampling points $n_j$\\pre-smearing\\efficiency, background};
+\node[box=green,right=of pre] (smear) {energy\\resolution $K_{ij}$};
+\node[box=green,right=of smear] (post) {bins $N_i$\\post-smearing\\efficiency, background};
+\node[box=red,below=12mm of smear] (rule) {rule: $s_i=\sum a_kN^{(c_k)}_i$, \ $b_i=\sum b_kN^{(c'_k)}_i$, \ systematics $\to\chi^2$};
+\draw[->] (flux) -- (pre); \draw[->] (prob) -- (pre); \draw[->] (xs) -- (pre);
+\draw[->] (pre) -- (smear); \draw[->] (smear) -- (post); \draw[->] (post) |- (rule);
+\node[draw=gray,dashed,rounded corners,fit=(flux)(xs)(pre)(post),inner sep=5pt,
+  label={[font=\sffamily\small\bfseries]above:channel}] {};
+\end{tikzpicture}
+\caption{How event rates are computed. A channel turns the flux of one flavour
+into events of one flavour, binned in reconstructed energy; a rule combines
+channels into signal and background and computes $\chi^2$.}
+\label{fig:channel}
+\end{figure}
+
+Events are computed on two energy grids: the \emph{sampling points} $E_j$ (widths
+$\Delta E_j$) in true energy, and the \emph{bins} $i$ (edges $E_i^\pm$, centres
+$E_i$, widths $\Delta E_i$) in reconstructed energy. A \emph{channel} describes
+neutrinos produced as $\nu_\alpha$ in a flux and detected as $\nu_\beta$ through
+a cross section (Fig.~\ref{fig:channel}). Its events at sampling point $j$ are
+\begin{equation}
+n_{c,j} = \Phi_\alpha(E_j)\,P(\nu_\alpha\to\nu_\beta;E_j)\,\sigma_\beta(E_j)\,M\,
+          \epsilon^\text{pre}_{c,j}\,\Delta E_j + B^\text{pre}_{c,j},
+\label{eq:presmear}
+\end{equation}
+with the target mass $M$ and pre-smearing efficiencies (default 1) and
+backgrounds (default 0). The flux at the detector is
+\begin{equation}
+\Phi_\alpha(E) = \frac{\mathcal N}{L^2}\;\texttt{@norm}\times\texttt{@power}\times
+  \texttt{@stored\_muons}\times\texttt{@time}\;\phi_\alpha(E),
+\label{eq:flux}
+\end{equation}
+where $\phi_\alpha$ is the flux table normalised to 1~km and $\mathcal N$ a
+constant (Appendix~\ref{app:fluxnorm}). The cross section $\sigma_\beta(E) =
+E\,(\sigma/E)_\beta(E)$ is in $10^{-38}\,\mathrm{cm}^2$ per nucleon. Channels
+without oscillations (\code{NOSC\_} flavours) have $P=\delta_{\alpha\beta}$. The
+energy resolution maps sampling points to bins,
+\begin{equation}
+N_{c,i} = \epsilon^\text{post}_{c,i}\sum_j K^{(c)}_{ij}\,n_{c,j} + B^\text{post}_{c,i},
+\label{eq:postsmear}
+\end{equation}
+with $K_{ij}$ the probability that an event at sampling point $j$ is
+reconstructed in bin $i$. A \emph{rule} adds channels to a signal and a
+background,
+\begin{equation}
+s_i = \sum_k a_k\,N_{c_k,i},\qquad b_i = \sum_k b_k\,N_{c'_k,i},
+\label{eq:rule}
+\end{equation}
+and predicts $s_i + \beta_0 b_i$ without systematics. Only the bins in its energy
+window enter its $\chi^2$.
+
+\begin{function}{event\_rates}{event\_rates(e; rule=1)\quad event\_rates(e, params; rule=1)}
+returns the rates of a rule per bin for the simulated data, or as predicted for
+\code{params}: a named tuple \code{(energy, width, signal, background, total)}
+with the bin centres and widths, $s_i$, $\beta_0b_i$, and $s_i+\beta_0b_i$ inside
+the energy window (zero outside).
+\end{function}
+
+\begin{function}{total\_events}{total\_events(e; rule=1)\quad total\_events(e, params; rule=1)}
+returns the sum of \code{event\_rates(...).total}.
+\end{function}
+
+\begin{function}{channel\_rates}{channel\_rates(e, channel; smeared=true)}
+returns the simulated $N_{c,i}$ of a channel per bin, or with \code{smeared=false}
+$n_{c,j}$ per sampling point.
+\end{function}
+
+\begin{julia}
+r  = event_rates(nova; rule="Nu_E_Appearance")
+io = event_rates(nova, OscParams(truth; Δm31=-truth.Δm31 + truth.Δm21); rule=1)
+r.signal, r.background, sum(r.total), sum(io.total)
+\end{julia}
+
+\begin{figure}[t]
+\centering
+\panels{nova_app_sb}{Signal and background}{nova_app_hyp}{Total rates for three hypotheses}
+\caption{The $\nue$ appearance rule of \file{NOvA.glb}: (a) the simulated data,
+(b) the total rates for the true parameters, for $\dcp=\pi/2$, and for inverted
+ordering. Parameters as in Fig.~\ref{fig:prob}.}
+\label{fig:nova-rates}
+\end{figure}
+
+\paragraph{Energy resolution.}\label{sec:smearing} The smearing matrix is given in
+the \AEDL{} file or computed from a resolution function $\sigma(E)$
+(Sec.~\ref{sec:aedl-energy}). For a Gaussian resolution,
+\begin{equation}
+K_{ij} = \frac12\left[\mathrm{erf}\!\left(\frac{E^+_i-E_j}{\sqrt2\,\sigma(E_j)}\right)
+                   -\mathrm{erf}\!\left(\frac{E^-_i-E_j}{\sqrt2\,\sigma(E_j)}\right)\right],
+\label{eq:smear}
+\end{equation}
+rounded to multiples of $10^{-7}$, so that the matrix is sparse. The built-in
+resolution functions are
+\begin{align}
+\texttt{\#standard:}\quad & \sigma(E) = a\,E + b\sqrt{E} + c, \qquad \texttt{@sigma\_e = \{a, b, c\}},\\
+\texttt{\#inverse\_beta:}\quad & \sigma(E) = \alpha\sqrt{E/\mathrm{MeV} - 0.8}\;\mathrm{MeV}, \qquad \texttt{@sigma\_e = \{α\}},
+\end{align}
+the second for reactor antineutrinos detected by inverse beta decay, with
+visible energy $E-0.8\,\mathrm{MeV}$ (it is $\alpha\,$keV below $1.8\,$MeV).
+Events reconstructed outside the bins are lost, so the sampling points should
+extend a few $\sigma$ beyond the bins (Fig.~\ref{fig:smearing}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.9\linewidth]{smearing}
+\caption{The $\nue$ appearance signal of \file{T2K.glb} before and after the
+energy resolution, $\sigma_E = 85\,\mathrm{MeV}$, per GeV:
+\code{channel\_rates(t2k, "nu\_e\_signal"; smeared=false)} and
+\code{channel\_rates(t2k, "nu\_e\_signal")}.}
+\label{fig:smearing}
+\end{figure}
+
+\section{Fluxes and cross sections\texorpdfstring{$^\ast$}{*}}
+
+\begin{function}{flux}{flux(e, E; flux=1, flavour=:e, antineutrino=false, L=baseline(e))}
+returns the flux $\Phi(E)$ of a source of experiment \code{e} at the distance
+\code{L}.
+\end{function}
+
+\begin{function}{cross\_section}{cross\_section(e, E; xsec=1, flavour=:e, antineutrino=false)}
+returns the cross section $\sigma(E)$ in $10^{-38}\,\mathrm{cm}^2$ per nucleon.
+\end{function}
+
+\begin{figure}[t]
+\centering
+\panels{nf_flux}{Neutrino factory flux, $\mu^+$, 50 GeV}{xsec}{Charged-current cross sections}
+\caption{(a) The built-in neutrino factory flux of \file{NFstandard.glb},
+\code{flux(nf, E; flavour=:μ, antineutrino=true, L=1)}. (b) The cross sections
+of \file{XCC.dat} divided by energy, \code{cross\_section(nf, E; flavour=:μ) / E}.}
+\label{fig:flux}
+\end{figure}

@@ -1,0 +1,48 @@
+\chapter{Catalogue of \AEDL{} files}\label{app:files}
+
+The \AEDL{} files of the \cg{} distribution are in \file{test/data}, with their
+flux, cross section and migration matrix files. They describe the experiments as
+planned when they were written; check them against current designs before use.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{lX}
+\toprule
+File & Experiment \\
+\midrule
+\multicolumn{2}{l}{\emph{Superbeams}} \\
+\file{NOvA.glb} & NuMI beam, 25~kt detector at 812~km, $\nue$ appearance and
+  $\numu$ disappearance with neutrinos and antineutrinos \\
+\file{NOvA\_pre\_post\_smearing.glb} & the same, efficiencies as pre- and post-smearing lists \\
+\file{T2K.glb} & J-PARC beam to Super-Kamiokande (22.5~kt) at 295~km \\
+\file{T2HK.glb} & upgraded beam to a 500~kt water Cherenkov detector at 295~km \\
+\file{Simple.glb} & the example of Chapter~\ref{ch:aedl-intro} \\
+\multicolumn{2}{l}{\emph{Reactor experiments}} \\
+\file{Reactor1.glb}, \file{Reactor2.glb} & 20 and 100~t detectors at 1.7~km \\
+\file{D-Chooz\_near.glb}, \file{D-Chooz\_far.glb} & Double Chooz near (0.1~km)
+  and far (1.05~km) detectors \\
+\multicolumn{2}{l}{\emph{Beta beams}} \\
+\file{BB\_350.glb} & $\gamma=350$, 500~kt water Cherenkov detector at 730~km, with
+  migration matrices from a detector simulation \\
+\file{BBvar\_WC.glb} & variable $\gamma$ (\code{gammafactor}, \code{baselinefactor}, \code{EXP\_FACTOR}) \\
+\multicolumn{2}{l}{\emph{Neutrino factories}} \\
+\file{NFstandard.glb} & 50~GeV muons, 50~kt magnetised iron detector at 3000~km \\
+\file{NFvar.glb} & the same, with the variables \code{BASELINE} and \code{emax} \\
+\file{NF\_hR\_lT.glb} & high energy resolution and low threshold (\code{BASELINE}, \code{emax}) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\noindent Cross sections: \file{XCC.dat}, \file{XNC.dat}, \file{XQE.dat} and
+\file{XCCreactor.dat} (inverse beta decay). Fluxes: \file{NOvAplus.dat},
+\file{NOvAminus.dat}, \file{JHFplus.dat}, \file{JHFminus.dat}, \file{Reactor.dat}
+and \file{BB350flux.dat}.
+
+\paragraph{Example programs} in \file{examples}: \file{tour.jl}
+(Chapter~\ref{ch:tour}) and \file{example-tour.jl}, the same with the \code{glb*}
+functions; \file{example1.jl}, the $\sst{13}$--$\dcp$ correlation with systematics
+only; \file{example2.jl}, projections onto the $\sst{13}$ axis; \file{example3.jl},
+the sign degeneracy; \file{example4.jl}, the $\theta_{13}$ sensitivity with
+statistics, systematics, correlations and degeneracies; \file{example5.jl}, a
+near--far reactor analysis with user-defined $\chi^2$; \file{example6.jl}, a
+user-defined probability engine for wave packet decoherence.
+\file{examples/README.md} compares their output with the C examples.

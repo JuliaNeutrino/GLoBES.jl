@@ -1,4 +1,4 @@
 [codespell]
 # Journal abbreviations (Comput. Phys. Commun., Numer.), a variable name in example4.jl
-# and the folder of ancillary files on arXiv (anc)
-ignore-words-list = anc,commun,numer,thex
+# the folder of ancillary files on arXiv (anc) and the LaTeX multline environment
+ignore-words-list = anc,commun,multline,numer,thex
